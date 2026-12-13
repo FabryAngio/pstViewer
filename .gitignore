@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+publish/
+# mai committare file di dati di posta
+*.pst
+*.ost
