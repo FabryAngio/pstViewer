@@ -1,12 +1,12 @@
 namespace PstViewer.Pst
 {
     /// <summary>
-    /// Decodifica dei blocchi dati PST (MS-PST 5.1: NDB_CRYPT_PERMUTE e NDB_CRYPT_CYCLIC).
-    /// Tabelle definite nella specifica pubblica [MS-PST].
+    /// Decoding of PST data blocks (MS-PST 5.1: NDB_CRYPT_PERMUTE and NDB_CRYPT_CYCLIC).
+    /// Tables defined in the public [MS-PST] specification.
     /// </summary>
     internal static class PstCrypto
     {
-        // mpbbI (decodifica permute)
+        // mpbbI (permute decoding)
         static readonly byte[] I = {
             0x47, 0xf1, 0xb4, 0xe6, 0x0b, 0x6a, 0x72, 0x48, 0x85, 0x4e, 0x9e, 0xeb, 0xe2, 0xf8, 0x94, 0x53,
             0xe0, 0xbb, 0xa0, 0x02, 0xe8, 0x5a, 0x09, 0xab, 0xdb, 0xe3, 0xba, 0xc6, 0x7c, 0xc3, 0x10, 0xdd,

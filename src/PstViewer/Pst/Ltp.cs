@@ -4,7 +4,7 @@ using System.Text;
 
 namespace PstViewer.Pst
 {
-    /// <summary>Tipi di proprietà MAPI usati dal viewer.</summary>
+    /// <summary>MAPI property types used by the viewer.</summary>
     internal static class PropType
     {
         public const ushort Int16 = 0x0002;
@@ -23,7 +23,7 @@ namespace PstViewer.Pst
         public const ushort Guid = 0x0048;
         public const ushort Binary = 0x0102;
 
-        /// <summary>Dimensione dei tipi a lunghezza fissa (0 = variabile).</summary>
+        /// <summary>Size of fixed-length types (0 = variable).</summary>
         public static int FixedSize(ushort type)
         {
             switch (type)
@@ -37,7 +37,7 @@ namespace PstViewer.Pst
         }
     }
 
-    /// <summary>Un nodo (top-level o sottonodo) con i suoi sottonodi caricati su richiesta.</summary>
+    /// <summary>A node (top-level or subnode) with its subnodes loaded on demand.</summary>
     internal sealed class PstNode
     {
         public readonly PstFile File;
@@ -87,7 +87,7 @@ namespace PstViewer.Pst
             return res;
         }
 
-        /// <summary>Legge un HNID: HID nell'heap oppure NID di un sottonodo.</summary>
+        /// <summary>Reads an HNID: an HID in the heap or the NID of a subnode.</summary>
         public byte[] ReadHnid(uint hnid)
         {
             if (hnid == 0) return new byte[0];
@@ -97,7 +97,7 @@ namespace PstViewer.Pst
             return Node.File.ReadData(sub.Ref.BidData);
         }
 
-        /// <summary>Legge tutti i record di un BTH (MS-PST 2.3.2).</summary>
+        /// <summary>Reads all records of a BTH (MS-PST 2.3.2).</summary>
         public List<KeyValuePair<byte[], byte[]>> ReadBth(uint hidHeader)
         {
             var res = new List<KeyValuePair<byte[], byte[]>>();
@@ -134,7 +134,7 @@ namespace PstViewer.Pst
         }
     }
 
-    /// <summary>Sorgente di proprietà MAPI (Property Context o riga di una tabella).</summary>
+    /// <summary>Source of MAPI properties (Property Context or table row).</summary>
     internal abstract class PropertyBag
     {
         public Encoding AnsiEncoding;
@@ -220,7 +220,7 @@ namespace PstViewer.Pst
 
         public IEnumerable<ushort> PropertyIds => _props.Keys;
 
-        /// <summary>Valore grezzo (HNID o valore inline) di una proprietà.</summary>
+        /// <summary>Raw value (HNID or inline value) of a property.</summary>
         public bool TryGetHnid(ushort id, out ushort type, out uint hnid)
         {
             type = 0; hnid = 0;
@@ -318,7 +318,7 @@ namespace PstViewer.Pst
                 for (int i = 0; i < n; i++) _rows.Add(new KeyValuePair<byte[], int>(b, i * _rowSize));
             }
 
-            // Il numero effettivo di righe è quello dell'indice (il row matrix può avere spazio in più).
+            // The actual row count comes from the row index (the row matrix may have spare room).
             try
             {
                 int indexed = _heap.ReadBth(hidRowIndex).Count;

@@ -1,54 +1,55 @@
 # PST Viewer
 
-Visualizzatore **leggero, offline e in sola lettura** per i file di dati di Outlook (`.pst`).
-Mostra le cartelle e la posta come Outlook, senza bisogno di Outlook e senza alcuna connessione di rete.
+A **lightweight, offline, read-only** viewer for Outlook data files (`.pst`).
+It shows folders and mail just like Outlook does, without needing Outlook and without any network connection.
 
-## Caratteristiche
+## Features
 
-- **Sola lettura**: il file viene aperto in lettura e non viene mai modificato.
-- **Offline**: nessuna connessione esterna. Immagini remote, script, frame, CSS esterni e
-  percorsi di rete (UNC) vengono rimossi dall'HTML prima della visualizzazione; i link non vengono aperti
-  (si può solo copiarne l'indirizzo).
-- **Leggero**: un solo `.exe` di circa 80 KB, nessuna dipendenza esterna. Usa .NET Framework 4.8,
-  già incluso in Windows 10 e 11.
-- **Parser PST integrato** (specifica pubblica [MS-PST]): PST Unicode (Outlook 2003+) e ANSI (Outlook 97-2002),
-  cifratura "compressible" e "high".
-- Interfaccia stile Outlook: **cartelle | elenco messaggi | riquadro di lettura**.
-  - Conteggio dei non letti, messaggi non letti in grassetto, priorità, allegati.
-  - Ordinamento per colonna, ricerca nella cartella o in **tutte le cartelle** (Ctrl+F).
-  - Corpo HTML, RTF (anche HTML incapsulato in RTF) o testo semplice; immagini incorporate (`cid:`) visualizzate.
-  - Allegati: apri, salva, salva tutti; messaggi allegati (.msg incorporati) apribili in una finestra.
-  - Intestazioni Internet del messaggio.
-  - Doppio clic su un messaggio per aprirlo in una finestra separata.
-- Apertura tramite menu, trascinamento del file sulla finestra o riga di comando: `PstViewer.exe file.pst`.
+- **Read-only**: the file is opened for reading only and is never modified.
+- **Offline**: no external connections. Remote images, scripts, frames, external CSS and
+  network paths (UNC) are stripped from the HTML before it is displayed; links are never opened
+  (you can only copy their address).
+- **Lightweight**: a single `.exe` of about 80 KB with no external dependencies. It targets
+  .NET Framework 4.8, which ships with Windows 10 and 11.
+- **Built-in PST parser** (public [MS-PST] specification): Unicode PST (Outlook 2003+) and ANSI PST
+  (Outlook 97-2002), with "compressible" and "high" encryption.
+- Outlook-style interface: **folders | message list | reading pane**.
+  - Unread counts, unread messages in bold, importance, attachment indicator.
+  - Sort by column, search in the current folder or in **all folders** (Ctrl+F).
+  - HTML, RTF (including HTML encapsulated in RTF) or plain-text bodies; embedded images (`cid:`) are shown.
+  - Attachments: open, save, save all; attached messages (embedded .msg) open in their own window.
+  - Internet headers of each message.
+  - Double-click a message to open it in a separate window.
+- Open a file from the menu, by dragging it onto the window, or from the command line: `PstViewer.exe file.pst`.
 
-## Compilazione
+## Build
 
-Requisiti: .NET SDK (6 o successivo) su Windows.
+Requirements: .NET SDK (6 or later) on Windows.
 
 ```
 dotnet build src/PstViewer -c Release
 ```
 
-L'eseguibile si trova in `src/PstViewer/bin/Release/net48/PstViewer.exe` (basta copiarlo dove si vuole).
+The executable is written to `src/PstViewer/bin/Release/net48/PstViewer.exe` (just copy it wherever you like).
 
-## Struttura
+## Layout
 
 ```
 src/PstViewer/
-  Pst/PstFile.cs     livello NDB: header, B-tree dei nodi e dei blocchi, sottonodi, decifratura
-  Pst/Ltp.cs         livello LTP: Heap-on-Node, BTH, Property Context, Table Context
-  Pst/PstStore.cs    livello Messaging: store, cartelle, messaggi, destinatari, allegati
-  Pst/Rtf.cs         decompressione RTF (LZFu) e de-incapsulamento HTML/testo
-  Pst/PstCrypto.cs   tabelle di decodifica del formato
-  UI/MainForm.cs     finestra principale
-  UI/MessageView.cs  riquadro di lettura
-  UI/HtmlSanitizer.cs  blocco di ogni contenuto remoto/attivo nell'HTML
+  Pst/PstFile.cs       NDB layer: header, node and block B-trees, subnodes, decryption
+  Pst/Ltp.cs           LTP layer: Heap-on-Node, BTH, Property Context, Table Context
+  Pst/PstStore.cs      Messaging layer: store, folders, messages, recipients, attachments
+  Pst/Rtf.cs           RTF decompression (LZFu) and HTML/text de-encapsulation
+  Pst/PstCrypto.cs     format decoding tables
+  UI/MainForm.cs       main window
+  UI/MessageView.cs    reading pane
+  UI/HtmlSanitizer.cs  blocks any remote or active content in the HTML
 ```
 
-## Limiti
+## Limitations
 
-- I file OST di Outlook 2013+ (pagine da 4 KB) non sono supportati.
-- Il viewer non scrive mai sul PST: segnare come letto, spostare o eliminare non è possibile per scelta.
-- "Apri" su un allegato ne salva una copia temporanea (eliminata alla chiusura) e lo apre con il programma
-  predefinito di Windows: quel programma è esterno al viewer.
+- OST files from Outlook 2013+ (4 KB pages) are not supported.
+- The viewer never writes to the PST: marking as read, moving or deleting items is not possible by design.
+- The user interface is currently in Italian.
+- "Open" on an attachment saves a temporary copy (deleted on exit) and opens it with the default
+  Windows program: that program is outside the viewer.

@@ -13,7 +13,7 @@ using PstViewer.Pst;
 
 namespace PstViewer.UI
 {
-    /// <summary>Riquadro di lettura: intestazione del messaggio, allegati e corpo.</summary>
+    /// <summary>Reading pane: message header, attachments and body.</summary>
     internal sealed class MessageView : UserControl
     {
         readonly TableLayoutPanel _header;
@@ -197,7 +197,7 @@ namespace PstViewer.UI
             SetRecipients(_cc, _ccCaption, recips, 2, m.DisplayCc);
             SetRecipients(_bcc, _bccCaption, recips, 3, m.DisplayBcc);
 
-            // corpo
+            // body
             string html = null, text = null, rtf = null;
             try
             {
@@ -231,7 +231,7 @@ namespace PstViewer.UI
             int shown = 0;
             foreach (var a in attachments)
             {
-                if (a.ContentId.Length > 0 && usedCids.Contains(a.ContentId)) continue; // immagine inline
+                if (a.ContentId.Length > 0 && usedCids.Contains(a.ContentId)) continue; // inline image
                 _attachments.Controls.Add(AttachmentLink(a));
                 shown++;
             }
@@ -400,7 +400,7 @@ namespace PstViewer.UI
             }
         }
 
-        /// <summary>Sostituisce i riferimenti cid: con le immagini allegate (data URI).</summary>
+        /// <summary>Replaces cid: references with the attached images (data URIs).</summary>
         static string ReplaceCidImages(string html, List<PstAttachment> attachments, HashSet<string> used)
         {
             if (html.IndexOf("cid:", StringComparison.OrdinalIgnoreCase) < 0) return html;
@@ -456,9 +456,9 @@ namespace PstViewer.UI
         void Browser_Navigating(object sender, WebBrowserNavigatingEventArgs e)
         {
             string url = e.Url?.ToString() ?? "";
-            if (url == "about:blank" && _loadingDocument) return; // caricamento del nostro documento
-            if (url.StartsWith("about:blank#", StringComparison.OrdinalIgnoreCase)) return; // ancore interne
-            e.Cancel = true; // nessuna navigazione: il viewer resta offline
+            if (url == "about:blank" && _loadingDocument) return; // loading our own document
+            if (url.StartsWith("about:blank#", StringComparison.OrdinalIgnoreCase)) return; // in-page anchors
+            e.Cancel = true; // no navigation: the viewer stays offline
             if (url.Length == 0 || url == "about:blank") return;
             if (url.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) url = url.Substring(6);
             var r = MessageBox.Show(this,
@@ -476,7 +476,7 @@ namespace PstViewer.UI
             if (Math.Abs(Dpi.Factor - 1f) < 0.01f) return;
             try
             {
-                // Zoom ottico in base ai DPI dello schermo (OLECMDID_OPTICAL_ZOOM)
+                // Optical zoom based on screen DPI (OLECMDID_OPTICAL_ZOOM)
                 var ax = _browser.ActiveXInstance;
                 ax?.GetType().InvokeMember("ExecWB", BindingFlags.InvokeMethod, null, ax,
                     new object[] { 63, 2, (int)Math.Round(Dpi.Factor * 100), IntPtr.Zero });

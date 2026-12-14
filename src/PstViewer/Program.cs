@@ -25,7 +25,7 @@ namespace PstViewer
         }
     }
 
-    /// <summary>Copie temporanee degli allegati aperti, eliminate alla chiusura.</summary>
+    /// <summary>Temporary copies of opened attachments, deleted on exit.</summary>
     internal static class TempFiles
     {
         static string _dir;
@@ -45,7 +45,7 @@ namespace PstViewer
         public static void Cleanup()
         {
             if (_dir == null) return;
-            try { Directory.Delete(_dir, true); } catch { /* file ancora aperti da altre app */ }
+            try { Directory.Delete(_dir, true); } catch { /* files still open in other apps */ }
         }
     }
 }

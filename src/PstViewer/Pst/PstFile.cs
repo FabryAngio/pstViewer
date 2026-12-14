@@ -10,7 +10,7 @@ namespace PstViewer.Pst
         public PstFormatException(string message) : base(message) { }
     }
 
-    /// <summary>Riferimento a un nodo: albero dati + albero sottonodi.</summary>
+    /// <summary>Reference to a node: data tree + subnode tree.</summary>
     internal struct NodeRef
     {
         public readonly uint Nid;
@@ -24,8 +24,8 @@ namespace PstViewer.Pst
     }
 
     /// <summary>
-    /// Livello NDB del formato PST (MS-PST sez. 2.2). Il file viene aperto in sola lettura
-    /// e non viene mai modificato.
+    /// NDB layer of the PST format (MS-PST section 2.2). The file is opened read-only
+    /// and is never modified.
     /// </summary>
     public sealed class PstFile : IDisposable
     {
@@ -39,7 +39,7 @@ namespace PstViewer.Pst
         public int CryptMethod { get; }
         public long FileSize => _fs.Length;
 
-        /// <summary>Codifica usata per le stringhe a 8 bit (PT_STRING8).</summary>
+        /// <summary>Encoding used for 8-bit strings (PT_STRING8).</summary>
         public Encoding AnsiEncoding { get; set; } = Encoding.Default;
 
         const int PageSize = 512;
@@ -116,7 +116,7 @@ namespace PstViewer.Pst
         ulong ReadId(byte[] b, int off) => IsUnicode ? BitConverter.ToUInt64(b, off) : BitConverter.ToUInt32(b, off);
         int IdSize => IsUnicode ? 8 : 4;
 
-        /// <summary>Cerca una chiave nel B-tree (NBT o BBT). Restituisce la pagina foglia e l'offset dell'entry.</summary>
+        /// <summary>Looks up a key in a B-tree (NBT or BBT). Returns the leaf page and the entry offset.</summary>
         bool FindInTree(ulong root, ulong key, bool maskBit0, out byte[] page, out int entryOffset)
         {
             page = null; entryOffset = -1;
@@ -132,7 +132,7 @@ namespace PstViewer.Pst
                 if (cbEnt == 0) return false;
                 if (cLevel == 0)
                 {
-                    // ricerca binaria sulla foglia
+                    // binary search in the leaf page
                     int lo = 0, hi = cEnt - 1;
                     while (lo <= hi)
                     {
@@ -184,7 +184,7 @@ namespace PstViewer.Pst
             return data;
         }
 
-        /// <summary>Legge l'albero dati di un nodo come lista di blocchi foglia.</summary>
+        /// <summary>Reads a node's data tree as a list of leaf blocks.</summary>
         internal List<byte[]> ReadDataBlocks(ulong bid)
         {
             var list = new List<byte[]>();
@@ -216,7 +216,7 @@ namespace PstViewer.Pst
             return res;
         }
 
-        /// <summary>Legge l'albero dei sottonodi (SLBLOCK/SIBLOCK).</summary>
+        /// <summary>Reads the subnode tree (SLBLOCK/SIBLOCK).</summary>
         internal Dictionary<uint, NodeRef> ReadSubnodes(ulong bidSub)
         {
             var d = new Dictionary<uint, NodeRef>();

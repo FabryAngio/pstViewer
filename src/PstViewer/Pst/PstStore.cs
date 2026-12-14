@@ -5,7 +5,7 @@ using System.Text;
 
 namespace PstViewer.Pst
 {
-    /// <summary>ID delle proprietà MAPI usate.</summary>
+    /// <summary>IDs of the MAPI properties used.</summary>
     internal static class Tags
     {
         public const ushort Importance = 0x0017;
@@ -57,7 +57,7 @@ namespace PstViewer.Pst
         internal readonly PstFile File;
         public string DisplayName { get; }
         public PstFolder RootFolder { get; }
-        /// <summary>Cartella "Inizio file di dati" (IPM subtree), se presente.</summary>
+        /// <summary>"Top of data file" folder (IPM subtree), if present.</summary>
         public PstFolder TopFolder { get; }
 
         public PstStore(string path)
@@ -187,7 +187,7 @@ namespace PstViewer.Pst
 
     public sealed class PstRecipient
     {
-        public int Type; // 1 = A, 2 = Cc, 3 = Ccn
+        public int Type; // 1 = To, 2 = Cc, 3 = Bcc
         public string Name;
         public string Email;
 
@@ -226,7 +226,7 @@ namespace PstViewer.Pst
         internal static string CleanSubject(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
-            // Prefisso normalizzato: \x01 + carattere che indica la lunghezza del prefisso
+            // Normalized prefix: \x01 + a char giving the prefix length
             if (s.Length >= 2 && s[0] == '\u0001') s = s.Substring(2);
             return s;
         }
@@ -387,7 +387,7 @@ namespace PstViewer.Pst
             PstNode msgNode = null;
             if ((hnid & 0x1F) != 0)
             {
-                // HNID che punta direttamente al sottonodo
+                // HNID pointing directly to the subnode
                 var direct = node.GetSubnode(hnid);
                 if (direct != null)
                 {
@@ -397,7 +397,7 @@ namespace PstViewer.Pst
             }
             if (msgNode == null)
             {
-                // PtypObject: { NID del sottonodo (4 byte), dimensione (4 byte) }
+                // PtypObject: { subnode NID (4 bytes), size (4 bytes) }
                 var raw = _pc.GetBinary(Tags.AttachData);
                 if (raw == null || raw.Length < 4) throw new PstFormatException("Messaggio allegato non valido.");
                 msgNode = node.GetSubnode(BitConverter.ToUInt32(raw, 0));

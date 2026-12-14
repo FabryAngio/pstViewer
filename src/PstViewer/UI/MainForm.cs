@@ -78,7 +78,7 @@ namespace PstViewer.UI
             statusStrip.Items.Add(_status);
             statusStrip.Items.Add(_fileLabel);
 
-            // --- cartelle ---
+            // --- folders ---
             _tree = new TreeView
             {
                 Dock = DockStyle.Fill,
@@ -91,7 +91,7 @@ namespace PstViewer.UI
             };
             _tree.AfterSelect += (s, e) => SelectFolder(e.Node?.Tag as PstFolder);
 
-            // --- elenco messaggi ---
+            // --- message list ---
             _list = new ListView
             {
                 Dock = DockStyle.Fill,
@@ -118,7 +118,7 @@ namespace PstViewer.UI
             _view = new MessageView { Dock = DockStyle.Fill };
             _view.OpenMessageRequested += m => new MessageForm(m).Show(this);
 
-            // --- layout: cartelle | elenco | lettura ---
+            // --- layout: folders | list | reading pane ---
             var splitRight = new SplitContainer { Dock = DockStyle.Fill, BackColor = Color.FromArgb(220, 220, 220), SplitterWidth = Dpi.S(4) };
             splitRight.Panel1.Controls.Add(_list);
             splitRight.Panel2.Controls.Add(_view);
@@ -344,7 +344,7 @@ namespace PstViewer.UI
                 case ColFolder: cmp = (a, b) => string.Compare(FolderOf(a), FolderOf(b), StringComparison.CurrentCultureIgnoreCase); break;
                 default: cmp = (a, b) => Nullable.Compare(a.Date, b.Date); break;
             }
-            // ordinamento stabile
+            // stable sort
             var indexed = _items.Select((m, i) => new KeyValuePair<MessageSummary, int>(m, i)).ToList();
             indexed.Sort((x, y) =>
             {
@@ -463,7 +463,7 @@ namespace PstViewer.UI
             d.TryGetValue(key, out var v) ? v : def;
     }
 
-    /// <summary>Finestra separata per leggere un messaggio (doppio clic o messaggio allegato).</summary>
+    /// <summary>Separate window to read a message (double click or attached message).</summary>
     internal sealed class MessageForm : Form
     {
         public MessageForm(PstMessage m)

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- .NET Framework 4.8 è già incluso in Windows 10/11: nessun runtime da installare -->
+    <!-- .NET Framework 4.8 ships with Windows 10/11: no runtime to install -->
     <TargetFramework>net48</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <LangVersion>latest</LangVersion>
@@ -12,7 +12,7 @@
     <Nullable>disable</Nullable>
     <Version>1.0.0</Version>
     <Product>PST Viewer</Product>
-    <Description>Visualizzatore offline e in sola lettura di file PST di Outlook</Description>
+    <Description>Lightweight, offline, read-only viewer for Outlook PST files</Description>
     <Copyright>FabryAngio</Copyright>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

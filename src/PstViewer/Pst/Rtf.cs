@@ -8,7 +8,7 @@ namespace PstViewer.Pst
     public enum RtfContent { Rtf, Html, Text }
 
     /// <summary>
-    /// Decompressione RTF (MS-OXRTFCP, "LZFu") e de-incapsulamento HTML/testo (MS-OXRTFEX).
+    /// RTF decompression (MS-OXRTFCP, "LZFu") and HTML/text de-encapsulation (MS-OXRTFEX).
     /// </summary>
     public static class Rtf
     {
@@ -23,7 +23,7 @@ namespace PstViewer.Pst
             int compSize = BitConverter.ToInt32(src, 0);
             int rawSize = BitConverter.ToInt32(src, 4);
             uint magic = BitConverter.ToUInt32(src, 8);
-            if (magic == 0x414C454D) // "MELA": non compresso
+            if (magic == 0x414C454D) // "MELA": uncompressed
             {
                 int n = Math.Max(0, Math.Min(rawSize, src.Length - 16));
                 return Latin1.GetString(src, 16, n);
@@ -88,14 +88,14 @@ namespace PstViewer.Pst
 
         sealed class State
         {
-            public bool Suppress;   // \htmlrtf attivo
-            public bool Skip;       // destinazione ignorata
-            public bool HtmlTag;    // dentro \*\htmltag
+            public bool Suppress;   // \htmlrtf active
+            public bool Skip;       // ignored destination
+            public bool HtmlTag;    // inside \*\htmltag
             public int Uc = 1;
             public State Clone() => (State)MemberwiseClone();
         }
 
-        /// <summary>Estrae l'HTML (o il testo) originale da un RTF incapsulato.</summary>
+        /// <summary>Extracts the original HTML (or text) from an encapsulated RTF.</summary>
         public static string Deencapsulate(string rtf)
         {
             var sb = new StringBuilder(rtf.Length);
@@ -220,7 +220,7 @@ namespace PstViewer.Pst
                 else
                 {
                     if (skipChars > 0) skipChars--;
-                    else if (c >= 0x80) EmitByte((byte)c); // byte grezzo nella codepage del documento
+                    else if (c >= 0x80) EmitByte((byte)c); // raw byte in the document's code page
                     else if (CanEmit()) { Flush(); sb.Append(c); }
                     i++;
                 }

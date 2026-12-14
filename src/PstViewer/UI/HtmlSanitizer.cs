@@ -7,10 +7,10 @@ using System.Text.RegularExpressions;
 namespace PstViewer.UI
 {
     /// <summary>
-    /// Rende l'HTML di una mail sicuro da visualizzare offline: rimuove script, frame, oggetti,
-    /// gestori di eventi e qualsiasi riferimento a risorse esterne (http, https, ftp, file, UNC...).
-    /// Sono ammessi solo dati inline (data:), quindi il visualizzatore non apre MAI connessioni.
-    /// Il parsing dei tag segue le regole del browser (valori tra virgolette che contengono '>').
+    /// Makes e-mail HTML safe to display offline: removes scripts, frames, objects,
+    /// event handlers and any reference to external resources (http, https, ftp, file, UNC...).
+    /// Only inline data (data:) is allowed, so the viewer NEVER opens a connection.
+    /// Tag parsing follows browser rules (quoted values that contain '>').
     /// </summary>
     internal static class HtmlSanitizer
     {
@@ -21,13 +21,13 @@ namespace PstViewer.UI
         static readonly Regex CssExpression = new Regex(@"(expression\s*\(|behavior\s*:|-ms-behavior\s*:|-moz-binding\s*:)", Opt);
         static readonly Regex CssEscape = new Regex(@"\\[0-9a-fA-F]{1,6}\s?|\\", Opt);
 
-        /// <summary>Tag eliminati insieme al loro contenuto.</summary>
+        /// <summary>Tags removed together with their content.</summary>
         static readonly HashSet<string> DropWithContent = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "script", "iframe", "object", "applet", "noembed", "noframes", "xml", "template",
         };
 
-        /// <summary>Tag eliminati (solo il tag).</summary>
+        /// <summary>Tags removed (the tag only).</summary>
         static readonly HashSet<string> DropTag = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "link", "base", "embed", "frame", "frameset", "meta", "bgsound", "param", "import", "portal",
@@ -53,7 +53,7 @@ namespace PstViewer.UI
                 if (string.CompareOrdinal(html, i, "<!--", 0, 4) == 0)
                 {
                     int e = html.IndexOf("-->", i + 4, StringComparison.Ordinal);
-                    i = e < 0 ? n : e + 3; // commenti rimossi (anche quelli condizionali)
+                    i = e < 0 ? n : e + 3; // comments removed (conditional ones too)
                     continue;
                 }
                 if (i + 1 < n && (html[i + 1] == '!' || html[i + 1] == '?'))
@@ -104,7 +104,7 @@ namespace PstViewer.UI
             return sb.ToString();
         }
 
-        /// <summary>Parsing degli attributi fino al '>' di chiusura (rispettando le virgolette).</summary>
+        /// <summary>Parses attributes up to the closing '>' (honoring quotes).</summary>
         static List<KeyValuePair<string, string>> ParseAttributes(string s, ref int j)
         {
             var list = new List<KeyValuePair<string, string>>();
@@ -157,17 +157,17 @@ namespace PstViewer.UI
         static int IndexOfIgnoreCase(string s, string what, int from) =>
             s.IndexOf(what, from, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>Restituisce il valore ripulito, oppure null se l'attributo va rimosso.</summary>
+        /// <summary>Returns the cleaned value, or null if the attribute must be removed.</summary>
         static string SanitizeAttribute(string name, string value, bool isLink)
         {
             string lname = name.ToLowerInvariant();
-            if (lname.StartsWith("on")) return null;             // gestori di eventi (script)
+            if (lname.StartsWith("on")) return null;             // event handlers (script)
             if (!IsValidName(lname)) return null;
             if (value == null) return "";
             if (IsScriptUrl(value)) return null;
             if (lname == "style") return SanitizeCss(value);
             if (lname == "href" || lname.EndsWith(":href"))
-                return (isLink && lname == "href") || IsLocalUrl(value) ? value : null; // i link non vengono mai aperti
+                return (isLink && lname == "href") || IsLocalUrl(value) ? value : null; // links are never opened
             if (UrlAttributes.Contains(lname) || lname.EndsWith("src") || lname.EndsWith("srcset"))
                 return IsLocalUrl(value) ? value : null;
             return value;
@@ -183,7 +183,7 @@ namespace PstViewer.UI
         static string SanitizeCss(string css)
         {
             if (string.IsNullOrEmpty(css)) return css;
-            if (css.IndexOf('\\') >= 0) css = CssEscape.Replace(css, ""); // escape CSS usati per offuscare
+            if (css.IndexOf('\\') >= 0) css = CssEscape.Replace(css, ""); // CSS escapes used for obfuscation
             css = CssImport.Replace(css, "");
             css = CssExpression.Replace(css, "x-blocked:");
             css = CssUrl.Replace(css, m => IsLocalUrl(m.Groups[2].Value) ? m.Value : "none");
@@ -196,7 +196,7 @@ namespace PstViewer.UI
             return s.StartsWith("javascript:") || s.StartsWith("vbscript:") || s.StartsWith("livescript:") || s.StartsWith("mocha:");
         }
 
-        /// <summary>Solo dati inline (data:) e ancore interne sono ammessi.</summary>
+        /// <summary>Only inline data (data:) and in-page anchors are allowed.</summary>
         static bool IsLocalUrl(string v)
         {
             var s = (v ?? "").Trim().ToLowerInvariant();
