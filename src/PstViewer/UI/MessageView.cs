@@ -56,12 +56,12 @@ namespace PstViewer.UI
             _from = ValueLabel(new Font(Font, FontStyle.Bold));
             _date = ValueLabel(null);
             _date.ForeColor = Color.DimGray;
-            _toCaption = CaptionLabel("A:"); _to = ValueLabel(null);
+            _toCaption = CaptionLabel("To:"); _to = ValueLabel(null);
             _ccCaption = CaptionLabel("Cc:"); _cc = ValueLabel(null);
-            _bccCaption = CaptionLabel("Ccn:"); _bcc = ValueLabel(null);
-            _attCaption = CaptionLabel("Allegati:");
+            _bccCaption = CaptionLabel("Bcc:"); _bcc = ValueLabel(null);
+            _attCaption = CaptionLabel("Attachments:");
             _attachments = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, Margin = new Padding(0), WrapContents = true };
-            _headersLink = new LinkLabel { Text = "Intestazioni Internet", AutoSize = true, Margin = new Padding(0, Dpi.S(4), 0, 0) };
+            _headersLink = new LinkLabel { Text = "Internet headers", AutoSize = true, Margin = new Padding(0, Dpi.S(4), 0, 0) };
             _headersLink.LinkClicked += (s, e) => ShowHeaders();
 
             AddRow(_subject, null);
@@ -100,7 +100,7 @@ namespace PstViewer.UI
             _placeholder = new Label
             {
                 Dock = DockStyle.Fill,
-                Text = "Seleziona un elemento da leggere.",
+                Text = "Select an item to read.",
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Color.Gray,
                 BackColor = Color.White,
@@ -179,18 +179,18 @@ namespace PstViewer.UI
         public void ShowMessage(PstMessage m)
         {
             _message = m;
-            _placeholder.Text = "Seleziona un elemento da leggere.";
+            _placeholder.Text = "Select an item to read.";
             _placeholder.Visible = false;
             _header.SuspendLayout();
 
-            _subject.Text = string.IsNullOrEmpty(m.Subject) ? "(nessun oggetto)" : m.Subject;
+            _subject.Text = string.IsNullOrEmpty(m.Subject) ? "(no subject)" : m.Subject;
             var email = m.SenderEmail;
             var name = m.SenderName;
             _from.Text = string.IsNullOrEmpty(email) || email.Equals(name, StringComparison.OrdinalIgnoreCase) ? name
                        : string.IsNullOrEmpty(name) ? email : $"{name} <{email}>";
             var d = m.Date;
-            _date.Text = d.HasValue ? d.Value.ToString("dddd dd/MM/yyyy HH:mm") : "";
-            if (m.Importance == 2) _date.Text += "    ! Priorità alta";
+            _date.Text = d.HasValue ? d.Value.ToString("dddd dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "";
+            if (m.Importance == 2) _date.Text += "    ! High importance";
 
             var recips = m.Recipients;
             SetRecipients(_to, _toCaption, recips, 1, m.DisplayTo);
@@ -220,7 +220,7 @@ namespace PstViewer.UI
             }
             catch (Exception ex)
             {
-                text = "Impossibile leggere il corpo del messaggio: " + ex.Message;
+                text = "Unable to read the message body: " + ex.Message;
             }
 
             var attachments = m.Attachments;
@@ -237,7 +237,7 @@ namespace PstViewer.UI
             }
             if (shown > 1)
             {
-                var all = new LinkLabel { Text = "Salva tutti...", AutoSize = true, Margin = new Padding(Dpi.S(6), Dpi.S(2), 0, Dpi.S(2)) };
+                var all = new LinkLabel { Text = "Save all...", AutoSize = true, Margin = new Padding(Dpi.S(6), Dpi.S(2), 0, Dpi.S(2)) };
                 all.LinkClicked += (s, e) => SaveAll();
                 _attachments.Controls.Add(all);
             }
@@ -278,7 +278,7 @@ namespace PstViewer.UI
 
         Control AttachmentLink(PstAttachment a)
         {
-            string size = a.IsEmbeddedMessage ? "messaggio" : FormatSize(a.Size);
+            string size = a.IsEmbeddedMessage ? "message" : FormatSize(a.Size);
             var link = new LinkLabel
             {
                 Text = $"{a.FileName} ({size})",
@@ -288,8 +288,8 @@ namespace PstViewer.UI
                 Tag = a,
             };
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Apri", null, (s, e) => OpenAttachment(a));
-            if (!a.IsEmbeddedMessage) menu.Items.Add("Salva con nome...", null, (s, e) => SaveAttachment(a));
+            menu.Items.Add("Open", null, (s, e) => OpenAttachment(a));
+            if (!a.IsEmbeddedMessage) menu.Items.Add("Save as...", null, (s, e) => SaveAttachment(a));
             link.LinkClicked += (s, e) => menu.Show(link, new Point(0, link.Height));
             link.ContextMenuStrip = menu;
             return link;
@@ -306,7 +306,7 @@ namespace PstViewer.UI
         {
             foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
             name = name.Trim().TrimEnd('.');
-            return name.Length == 0 ? "allegato" : name;
+            return name.Length == 0 ? "attachment" : name;
         }
 
         void OpenAttachment(PstAttachment a)
@@ -325,19 +325,19 @@ namespace PstViewer.UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Impossibile aprire l'allegato: " + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Unable to open the attachment: " + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         void SaveAttachment(PstAttachment a)
         {
-            using (var dlg = new SaveFileDialog { FileName = SafeFileName(a.FileName), Filter = "Tutti i file|*.*" })
+            using (var dlg = new SaveFileDialog { FileName = SafeFileName(a.FileName), Filter = "All files|*.*" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try { File.WriteAllBytes(dlg.FileName, a.GetData()); }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "Errore durante il salvataggio: " + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, "Error while saving: " + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -345,7 +345,7 @@ namespace PstViewer.UI
         void SaveAll()
         {
             if (_message == null) return;
-            using (var dlg = new FolderBrowserDialog { Description = "Cartella in cui salvare gli allegati" })
+            using (var dlg = new FolderBrowserDialog { Description = "Folder where attachments will be saved" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 int saved = 0;
@@ -363,10 +363,10 @@ namespace PstViewer.UI
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, $"Errore su \"{a.FileName}\": {ex.Message}", "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, $"Error on \"{a.FileName}\": {ex.Message}", "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
-                MessageBox.Show(this, $"{saved} allegati salvati.", "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, $"{saved} attachments saved.", "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -375,7 +375,7 @@ namespace PstViewer.UI
             if (_message == null) return;
             using (var f = new Form
             {
-                Text = "Intestazioni Internet",
+                Text = "Internet headers",
                 Size = new Size(Dpi.S(720), Dpi.S(520)),
                 StartPosition = FormStartPosition.CenterParent,
                 ShowIcon = false,
@@ -462,8 +462,8 @@ namespace PstViewer.UI
             if (url.Length == 0 || url == "about:blank") return;
             if (url.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) url = url.Substring(6);
             var r = MessageBox.Show(this,
-                "Il visualizzatore è offline e non apre collegamenti.\n\n" + url + "\n\nCopiare l'indirizzo negli appunti?",
-                "Collegamento", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                "The viewer is offline and does not open links.\n\n" + url + "\n\nCopy the address to the clipboard?",
+                "Link", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             if (r == DialogResult.Yes)
             {
                 try { Clipboard.SetText(url); } catch { }

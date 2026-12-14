@@ -64,7 +64,7 @@ namespace PstViewer.Pst
             Node = node;
             _blocks = node.File.ReadDataBlocks(node.Ref.BidData);
             if (_blocks.Count == 0 || _blocks[0].Length < 12 || _blocks[0][2] != 0xEC)
-                throw new PstFormatException("Heap-on-Node non valido.");
+                throw new PstFormatException("Invalid Heap-on-Node.");
             ClientSig = _blocks[0][3];
             UserRoot = BitConverter.ToUInt32(_blocks[0], 4);
         }
@@ -74,14 +74,14 @@ namespace PstViewer.Pst
             if (hid == 0) return new byte[0];
             int index = (int)((hid >> 5) & 0x7FF);
             int blockIndex = (int)(hid >> 16);
-            if (blockIndex >= _blocks.Count) throw new PstFormatException("HID fuori intervallo.");
+            if (blockIndex >= _blocks.Count) throw new PstFormatException("HID out of range.");
             var b = _blocks[blockIndex];
             int ibHnpm = BitConverter.ToUInt16(b, 0);
             int cAlloc = BitConverter.ToUInt16(b, ibHnpm);
-            if (index < 1 || index > cAlloc) throw new PstFormatException("HID non valido.");
+            if (index < 1 || index > cAlloc) throw new PstFormatException("Invalid HID.");
             int start = BitConverter.ToUInt16(b, ibHnpm + 4 + (index - 1) * 2);
             int end = BitConverter.ToUInt16(b, ibHnpm + 4 + index * 2);
-            if (end < start || end > b.Length) throw new PstFormatException("Allocazione heap non valida.");
+            if (end < start || end > b.Length) throw new PstFormatException("Invalid heap allocation.");
             var res = new byte[end - start];
             Buffer.BlockCopy(b, start, res, 0, res.Length);
             return res;
@@ -102,7 +102,7 @@ namespace PstViewer.Pst
         {
             var res = new List<KeyValuePair<byte[], byte[]>>();
             var hdr = Get(hidHeader);
-            if (hdr.Length < 8 || hdr[0] != 0xB5) throw new PstFormatException("BTH non valido.");
+            if (hdr.Length < 8 || hdr[0] != 0xB5) throw new PstFormatException("Invalid BTH.");
             int cbKey = hdr[1], cbEnt = hdr[2], levels = hdr[3];
             uint root = BitConverter.ToUInt32(hdr, 4);
             if (root != 0) WalkBth(root, levels, cbKey, cbEnt, res, 0);
@@ -207,7 +207,7 @@ namespace PstViewer.Pst
         {
             AnsiEncoding = node.File.AnsiEncoding;
             _heap = new Heap(node);
-            if (_heap.ClientSig != 0xBC) throw new PstFormatException("Property Context non valido.");
+            if (_heap.ClientSig != 0xBC) throw new PstFormatException("Invalid Property Context.");
             foreach (var kv in _heap.ReadBth(_heap.UserRoot))
             {
                 if (kv.Key.Length < 2 || kv.Value.Length < 6) continue;
@@ -277,9 +277,9 @@ namespace PstViewer.Pst
         public TableContext(PstNode node)
         {
             _heap = new Heap(node);
-            if (_heap.ClientSig != 0x7C) throw new PstFormatException("Table Context non valido.");
+            if (_heap.ClientSig != 0x7C) throw new PstFormatException("Invalid Table Context.");
             var info = _heap.Get(_heap.UserRoot);
-            if (info.Length < 22 || info[0] != 0x7C) throw new PstFormatException("TCINFO non valido.");
+            if (info.Length < 22 || info[0] != 0x7C) throw new PstFormatException("Invalid TCINFO.");
             int cCols = info[1];
             _bitmapOffset = BitConverter.ToUInt16(info, 6);
             _rowSize = BitConverter.ToUInt16(info, 8);

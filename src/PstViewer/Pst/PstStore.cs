@@ -99,7 +99,7 @@ namespace PstViewer.Pst
         public PstMessage OpenMessage(uint nid)
         {
             var node = GetNode(nid);
-            if (node == null) throw new PstFormatException("Messaggio non trovato.");
+            if (node == null) throw new PstFormatException("Message not found.");
             return new PstMessage(this, node);
         }
 
@@ -133,7 +133,7 @@ namespace PstViewer.Pst
                 uint nid = row.RowId;
                 if (nid == Nid) continue;
                 list.Add(new PstFolder(_store, nid,
-                    row.GetString(Tags.DisplayName) ?? "(senza nome)",
+                    row.GetString(Tags.DisplayName) ?? "(unnamed)",
                     row.GetInt(Tags.ContentCount) ?? 0,
                     row.GetInt(Tags.ContentUnread) ?? 0,
                     row.GetBool(Tags.Subfolders)));
@@ -362,7 +362,7 @@ namespace PstViewer.Pst
                 var n = _pc.GetString(Tags.AttachLongFilename);
                 if (string.IsNullOrEmpty(n)) n = _pc.GetString(Tags.AttachFilename);
                 if (string.IsNullOrEmpty(n)) n = _pc.GetString(Tags.DisplayName);
-                if (string.IsNullOrEmpty(n)) n = IsEmbeddedMessage ? "Messaggio allegato" : "allegato";
+                if (string.IsNullOrEmpty(n)) n = IsEmbeddedMessage ? "Attached message" : "attachment";
                 return n;
             }
         }
@@ -382,7 +382,7 @@ namespace PstViewer.Pst
 
         public PstMessage OpenEmbeddedMessage()
         {
-            if (!_pc.TryGetHnid(Tags.AttachData, out var type, out var hnid)) throw new PstFormatException("Messaggio allegato non trovato.");
+            if (!_pc.TryGetHnid(Tags.AttachData, out var type, out var hnid)) throw new PstFormatException("Attached message not found.");
             var node = _pc.Node;
             PstNode msgNode = null;
             if ((hnid & 0x1F) != 0)
@@ -399,10 +399,10 @@ namespace PstViewer.Pst
             {
                 // PtypObject: { subnode NID (4 bytes), size (4 bytes) }
                 var raw = _pc.GetBinary(Tags.AttachData);
-                if (raw == null || raw.Length < 4) throw new PstFormatException("Messaggio allegato non valido.");
+                if (raw == null || raw.Length < 4) throw new PstFormatException("Invalid attached message.");
                 msgNode = node.GetSubnode(BitConverter.ToUInt32(raw, 0));
             }
-            if (msgNode == null) throw new PstFormatException("Messaggio allegato non trovato.");
+            if (msgNode == null) throw new PstFormatException("Attached message not found.");
             return new PstMessage(_store, msgNode);
         }
     }

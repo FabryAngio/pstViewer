@@ -50,10 +50,10 @@ namespace PstViewer.Pst
             _fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096, FileOptions.RandomAccess);
             try
             {
-                if (_fs.Length < 564) throw new PstFormatException("File troppo piccolo per essere un PST.");
+                if (_fs.Length < 564) throw new PstFormatException("File too small to be a PST.");
                 var h = ReadAt(0, 564);
                 if (h[0] != (byte)'!' || h[1] != (byte)'B' || h[2] != (byte)'D' || h[3] != (byte)'N')
-                    throw new PstFormatException("Il file non è un PST/OST valido (firma mancante).");
+                    throw new PstFormatException("The file is not a valid PST/OST (missing signature).");
 
                 ushort ver = BitConverter.ToUInt16(h, 10);
                 if (ver == 14 || ver == 15)
@@ -72,11 +72,11 @@ namespace PstViewer.Pst
                 }
                 else if (ver >= 36)
                 {
-                    throw new PstFormatException("Formato con pagine da 4 KB (OST di Outlook 2013+) non supportato.");
+                    throw new PstFormatException("4 KB page format (Outlook 2013+ OST) is not supported.");
                 }
                 else
                 {
-                    throw new PstFormatException("Versione PST non riconosciuta: " + ver);
+                    throw new PstFormatException("Unrecognized PST version: " + ver);
                 }
             }
             catch
@@ -91,7 +91,7 @@ namespace PstViewer.Pst
         internal byte[] ReadAt(ulong offset, int length)
         {
             if (offset + (ulong)length > (ulong)_fs.Length)
-                throw new PstFormatException("Riferimento oltre la fine del file (file danneggiato?).");
+                throw new PstFormatException("Reference past the end of the file (corrupted file?).");
             var buf = new byte[length];
             _fs.Position = (long)offset;
             int read = 0;
@@ -170,7 +170,7 @@ namespace PstViewer.Pst
         internal byte[] ReadBlock(ulong bid)
         {
             if (!FindInTree(_bbtRoot, bid, true, out var p, out int o))
-                throw new PstFormatException($"Blocco 0x{bid:X} non trovato (file danneggiato?).");
+                throw new PstFormatException($"Block 0x{bid:X} not found (corrupted file?).");
             // BBTENTRY: BREF(bid, ib), cb, cRef
             ulong ib = ReadId(p, o + IdSize);
             int cb = BitConverter.ToUInt16(p, o + 2 * IdSize);
@@ -194,11 +194,11 @@ namespace PstViewer.Pst
 
         void CollectData(ulong bid, List<byte[]> list, int depth)
         {
-            if (depth > 4) throw new PstFormatException("Albero dati troppo profondo.");
+            if (depth > 4) throw new PstFormatException("Data tree too deep.");
             var b = ReadBlock(bid);
             if ((bid & 0x2) == 0) { list.Add(b); return; }
             // XBLOCK / XXBLOCK: btype=1, cLevel, cEnt, lcbTotal, rgbid
-            if (b.Length < 8 || b[0] != 0x01) throw new PstFormatException("XBLOCK non valido.");
+            if (b.Length < 8 || b[0] != 0x01) throw new PstFormatException("Invalid XBLOCK.");
             int cEnt = BitConverter.ToUInt16(b, 2);
             for (int i = 0; i < cEnt; i++)
                 CollectData(ReadId(b, 8 + i * IdSize), list, depth + 1);
@@ -226,9 +226,9 @@ namespace PstViewer.Pst
 
         void CollectSub(ulong bid, Dictionary<uint, NodeRef> d, int depth)
         {
-            if (depth > 4) throw new PstFormatException("Albero sottonodi troppo profondo.");
+            if (depth > 4) throw new PstFormatException("Subnode tree too deep.");
             var b = ReadBlock(bid);
-            if (b.Length < 4 || b[0] != 0x02) throw new PstFormatException("SLBLOCK/SIBLOCK non valido.");
+            if (b.Length < 4 || b[0] != 0x02) throw new PstFormatException("Invalid SLBLOCK/SIBLOCK.");
             int cLevel = b[1];
             int cEnt = BitConverter.ToUInt16(b, 2);
             int off = IsUnicode ? 8 : 4;

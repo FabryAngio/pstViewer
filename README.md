@@ -50,6 +50,5 @@ src/PstViewer/
 
 - OST files from Outlook 2013+ (4 KB pages) are not supported.
 - The viewer never writes to the PST: marking as read, moving or deleting items is not possible by design.
-- The user interface is currently in Italian.
 - "Open" on an attachment saves a temporary copy (deleted on exit) and opens it with the default
   Windows program: that program is outside the viewer.

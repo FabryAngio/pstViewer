@@ -48,32 +48,32 @@ namespace PstViewer.UI
             // --- menu ---
             var menu = new MenuStrip();
             var file = new ToolStripMenuItem("&File");
-            file.DropDownItems.Add(new ToolStripMenuItem("&Apri file PST...", null, (s, e) => OpenDialog(), Keys.Control | Keys.O));
-            file.DropDownItems.Add(new ToolStripMenuItem("&Chiudi file", null, (s, e) => CloseStore()));
+            file.DropDownItems.Add(new ToolStripMenuItem("&Open PST file...", null, (s, e) => OpenDialog(), Keys.Control | Keys.O));
+            file.DropDownItems.Add(new ToolStripMenuItem("&Close file", null, (s, e) => CloseStore()));
             file.DropDownItems.Add(new ToolStripSeparator());
-            file.DropDownItems.Add(new ToolStripMenuItem("&Esci", null, (s, e) => Close(), Keys.Alt | Keys.F4));
-            var help = new ToolStripMenuItem("&?");
-            help.DropDownItems.Add(new ToolStripMenuItem("&Informazioni", null, (s, e) => ShowAbout()));
+            file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (s, e) => Close(), Keys.Alt | Keys.F4));
+            var help = new ToolStripMenuItem("&Help");
+            help.DropDownItems.Add(new ToolStripMenuItem("&About", null, (s, e) => ShowAbout()));
             menu.Items.Add(file);
             menu.Items.Add(help);
 
             // --- toolbar ---
             var tools = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(Dpi.S(4), Dpi.S(2), Dpi.S(4), Dpi.S(2)) };
-            tools.Items.Add(new ToolStripButton("Apri PST...", null, (s, e) => OpenDialog()));
+            tools.Items.Add(new ToolStripButton("Open PST...", null, (s, e) => OpenDialog()));
             tools.Items.Add(new ToolStripSeparator());
-            tools.Items.Add(new ToolStripLabel("Cerca:"));
-            _search = new ToolStripTextBox { AutoSize = false, Width = Dpi.S(280), ToolTipText = "Cerca in oggetto, mittente e destinatari (Ctrl+F)" };
+            tools.Items.Add(new ToolStripLabel("Search:"));
+            _search = new ToolStripTextBox { AutoSize = false, Width = Dpi.S(280), ToolTipText = "Search subject, sender and recipients (Ctrl+F)" };
             _search.TextChanged += (s, e) => { _searchTimer.Stop(); _searchTimer.Start(); };
             _search.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { _search.Text = ""; e.SuppressKeyPress = true; } };
             tools.Items.Add(_search);
-            _searchAll = new ToolStripButton("Tutte le cartelle") { CheckOnClick = true, ToolTipText = "Cerca in tutte le cartelle del file" };
+            _searchAll = new ToolStripButton("All folders") { CheckOnClick = true, ToolTipText = "Search all folders in the file" };
             _searchAll.CheckedChanged += (s, e) => ApplyFilter();
             tools.Items.Add(_searchAll);
-            tools.Items.Add(new ToolStripLabel("Sola lettura · offline") { Alignment = ToolStripItemAlignment.Right, ForeColor = Color.SeaGreen });
+            tools.Items.Add(new ToolStripLabel("Read-only · offline") { Alignment = ToolStripItemAlignment.Right, ForeColor = Color.SeaGreen });
 
             // --- status ---
             var statusStrip = new StatusStrip();
-            _status = new ToolStripStatusLabel("Apri un file PST (File > Apri, oppure trascinalo qui).") { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+            _status = new ToolStripStatusLabel("Open a PST file (File > Open, or drag it here).") { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
             _fileLabel = new ToolStripStatusLabel("");
             statusStrip.Items.Add(_status);
             statusStrip.Items.Add(_fileLabel);
@@ -104,11 +104,11 @@ namespace PstViewer.UI
             };
             _list.Columns.Add("!", Dpi.S(22));
             _list.Columns.Add("📎", Dpi.S(26));
-            _list.Columns.Add("Da", Dpi.S(150));
-            _list.Columns.Add("Oggetto", Dpi.S(240));
-            _list.Columns.Add("Ricevuto", Dpi.S(115));
-            _list.Columns.Add("Dimensione", Dpi.S(75), HorizontalAlignment.Right);
-            _list.Columns.Add("Cartella", 0);
+            _list.Columns.Add("From", Dpi.S(150));
+            _list.Columns.Add("Subject", Dpi.S(240));
+            _list.Columns.Add("Received", Dpi.S(115));
+            _list.Columns.Add("Size", Dpi.S(75), HorizontalAlignment.Right);
+            _list.Columns.Add("Folder", 0);
             _list.RetrieveVirtualItem += List_RetrieveVirtualItem;
             _list.ColumnClick += List_ColumnClick;
             _list.SelectedIndexChanged += (s, e) => { _selectionTimer.Stop(); _selectionTimer.Start(); };
@@ -165,8 +165,8 @@ namespace PstViewer.UI
         {
             using (var dlg = new OpenFileDialog
             {
-                Title = "Apri file di dati di Outlook",
-                Filter = "File di dati di Outlook (*.pst;*.ost)|*.pst;*.ost|Tutti i file (*.*)|*.*",
+                Title = "Open Outlook data file",
+                Filter = "Outlook data files (*.pst;*.ost)|*.pst;*.ost|All files (*.*)|*.*",
             })
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK) OpenStore(dlg.FileName);
@@ -184,7 +184,7 @@ namespace PstViewer.UI
             catch (Exception ex)
             {
                 Cursor = Cursors.Default;
-                MessageBox.Show(this, "Impossibile aprire il file:\n" + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "Unable to open the file:\n" + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             CloseStore();
@@ -205,7 +205,7 @@ namespace PstViewer.UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Errore nella lettura delle cartelle:\n" + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Error while reading folders:\n" + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -256,7 +256,7 @@ namespace PstViewer.UI
             _store = null;
             Text = "PST Viewer";
             _fileLabel.Text = "";
-            _status.Text = "Nessun file aperto.";
+            _status.Text = "No file open.";
         }
 
         List<MessageSummary> LoadFolder(PstFolder f)
@@ -313,8 +313,8 @@ namespace PstViewer.UI
             SortItems();
 
             int unread = _items.Count(m => !m.IsRead);
-            string where = global ? "in tutte le cartelle" : (_currentFolder != null ? $"in \"{_folderNames.GetValueOrDefault(_currentFolder.Nid, _currentFolder.Name)}\"" : "");
-            _status.Text = $"{_items.Count} elementi {where}" + (unread > 0 ? $" · {unread} da leggere" : "") + (q.Length > 0 ? $" · filtro: \"{q}\"" : "");
+            string where = global ? "in all folders" : (_currentFolder != null ? $"in \"{_folderNames.GetValueOrDefault(_currentFolder.Nid, _currentFolder.Name)}\"" : "");
+            _status.Text = $"{_items.Count} items {where}" + (unread > 0 ? $" · {unread} unread" : "") + (q.Length > 0 ? $" · filter: \"{q}\"" : "");
         }
 
         static IEnumerable<PstFolder> AllFolders(TreeNodeCollection nodes)
@@ -401,7 +401,7 @@ namespace PstViewer.UI
                 m.Importance == 2 ? "!" : m.Importance == 0 ? "↓" : "",
                 m.HasAttachments ? "📎" : "",
                 m.From,
-                string.IsNullOrEmpty(m.Subject) ? "(nessun oggetto)" : m.Subject,
+                string.IsNullOrEmpty(m.Subject) ? "(no subject)" : m.Subject,
                 m.Date.HasValue ? m.Date.Value.ToString("dd/MM/yyyy HH:mm") : "",
                 MessageView.FormatSize(m.Size),
                 FolderOf(m),
@@ -430,7 +430,7 @@ namespace PstViewer.UI
             }
             catch (Exception ex)
             {
-                _view.ShowError("Impossibile leggere questo elemento: " + ex.Message);
+                _view.ShowError("Unable to read this item: " + ex.Message);
             }
         }
 
@@ -441,7 +441,7 @@ namespace PstViewer.UI
             try { new MessageForm(_store.OpenMessage(s.Nid)).Show(this); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Impossibile aprire l'elemento: " + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Unable to open the item: " + ex.Message, "PST Viewer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -449,11 +449,11 @@ namespace PstViewer.UI
         {
             MessageBox.Show(this,
                 "PST Viewer 1.0\n\n" +
-                "Visualizzatore di file di dati di Outlook (.pst).\n" +
-                "• Sola lettura: il file non viene mai modificato.\n" +
-                "• Offline: nessuna connessione di rete, immagini e contenuti remoti bloccati.\n" +
-                "• Nessuna dipendenza: parser PST integrato (specifica MS-PST).",
-                "Informazioni", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "Viewer for Outlook data files (.pst).\n" +
+                "• Read-only: the file is never modified.\n" +
+                "• Offline: no network connections; remote images and content are blocked.\n" +
+                "• No dependencies: built-in PST parser (MS-PST specification).",
+                "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 
@@ -468,7 +468,7 @@ namespace PstViewer.UI
     {
         public MessageForm(PstMessage m)
         {
-            Text = string.IsNullOrEmpty(m.Subject) ? "(nessun oggetto)" : m.Subject;
+            Text = string.IsNullOrEmpty(m.Subject) ? "(no subject)" : m.Subject;
             Font = SystemFonts.MessageBoxFont;
             Size = new Size(Dpi.S(900), Dpi.S(720));
             StartPosition = FormStartPosition.CenterParent;
